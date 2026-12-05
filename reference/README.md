@@ -15,3 +15,11 @@ Comments are in Italian, as in the app.
   `EncryptedSharedPreferences` backed by the Android Keystore. App backup and
   device transfer are disabled in the app's manifest.
 - `android/CryptoManager.kt`: the thin Android wrapper over `CryptoCore`.
+- `android/TinkPrimitiveV2.kt`, `ios/CentralEd25519.swift`: the protocol v2
+  primitives (Ed25519, HKDF, AES-GCM with associated data) on Android and
+  iPhone.
+- `web/e2e-v2.js`: protocol v2 in JavaScript, as served by the web
+  dashboard. `web/e2e-v2.test.mjs` checks it against
+  `testvectors/e2e-v2-vectors.json` with Node 20+. In the dashboard the
+  @noble/curves X25519 fallback is loaded from `/static/x25519.js` only in
+  browsers without WebCrypto X25519; Node doesn't need it.

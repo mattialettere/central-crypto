@@ -168,6 +168,8 @@ class PortableKeyVault(
 
     override fun generateGroupKey(): ByteArray = p.randomBytes(GROUP_KEY_BYTES)
 
+    override fun byteCasuali(quanti: Int): ByteArray = p.randomBytes(quanti)
+
     override fun saveGroupKey(chatId: String, version: Int, key: ByteArray) =
         store.set(groupStorageKey(chatId, version), b64(key))
 
@@ -200,7 +202,17 @@ class PortableKeyVault(
 
     private fun verifiedStorageKey(mioId: String, contattoId: String) = "$VERIFIED_KEY_PREFIX${mioId}_$contattoId"
 
+    override val supportaV2: Boolean get() = true
+
+    override fun leggiV2(nome: String): String? = store.get(V2_PREFIX + nome)
+
+    override fun scriviV2(nome: String, valore: String?) = store.set(V2_PREFIX + nome, valore)
+
+    override fun nomiV2(prefisso: String): Set<String> =
+        store.keys().filter { it.startsWith(V2_PREFIX + prefisso) }.map { it.removePrefix(V2_PREFIX) }.toSet()
+
     private companion object {
+        const val V2_PREFIX = "e2ee_v2_"
         const val PRIVATE_KEY_PREFIX = "e2ee_private_key_"
         const val GROUP_KEY_PREFIX = "e2ee_group_key_"
         // Contact's key verified with the safety number, per account.

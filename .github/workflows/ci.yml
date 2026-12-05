@@ -19,6 +19,17 @@ jobs:
           python-version: "3.12"
       - run: pip install cryptography
       - run: python testvectors/genera_vettori.py --check
+      - run: python testvectors/genera_vettori_v2.py --check
+
+  web:
+    name: JavaScript v2 (node, same vectors)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: node reference/web/e2e-v2.test.mjs
 
   jvm:
     name: Kotlin (JVM)

@@ -1,0 +1,181 @@
+{
+ "description": "Vettori del protocollo E2E v2 di Central (X3DH + Double Ratchet), generati da testvectors/genera_vettori_v2.py. Specifica: docs/forward-secrecy-v2.md. Non modificare a mano.",
+ "version": 2,
+ "constants": {
+  "envelope_prefix": "CV2:",
+  "iv_marker": "v2",
+  "info_signing": "Central-v2-identity-signing",
+  "info_x3dh": "Central-v2-X3DH",
+  "info_ratchet": "Central-v2-ratchet",
+  "info_message": "Central-v2-message",
+  "spk_signature_prefix": "CV2-SPK",
+  "max_skip": 1000
+ },
+ "identity_signing": {
+  "identity_private_hex": "5dab087e624a8a4b79e17f8b83800ee66f3bb1292618b6fd1c2f8b27ff88e0eb",
+  "signing_seed_hex": "af0f132866495a2154f91561fa55ad27854254226cca7debd23b262598fa83fc",
+  "signing_public_b64": "Qb6iZcpr6Bu4GAMuX85xjEe7wCMH0S4vkyDzs8nMpn4=",
+  "spk_id": 7,
+  "spk_public_b64": "e06Qm75//kTEZaIgA31gjuNYl9Me+XLwf3SJLLD3PxM=",
+  "spk_signature_b64": "lGAk1niSi452Sxz87EQtheBjeRmxu074Ww141WqU+KEt60yeKXsWcEh51NbpWF7JOR2pBGzu5WjULgn5+cCsBA=="
+ },
+ "x3dh": {
+  "alice_identity_private_hex": "77076d0a7318a57d3c16c17251b26645df4c2f87ebc0992ab177fba51db92c2a",
+  "alice_identity_public_b64": "hSDwCYkwp1R0i33ctD73Wg2/Og0mOBr066SpjqqbTmo=",
+  "alice_ephemeral_private_hex": "3333333333333333333333333333333333333333333333333333333333333333",
+  "alice_ephemeral_public_b64": "ew1H2TQn+DERYHgcfHM/2J+IlwrvSQ2KoO4ZpMuKGxQ=",
+  "bob_identity_private_hex": "5dab087e624a8a4b79e17f8b83800ee66f3bb1292618b6fd1c2f8b27ff88e0eb",
+  "bob_identity_public_b64": "3p7bfXt9wbTTW2HC7OQ1Nz+DQ8hbeGdNrfx+FG+IK08=",
+  "bob_spk_private_hex": "1111111111111111111111111111111111111111111111111111111111111111",
+  "bob_spk_public_b64": "e06Qm75//kTEZaIgA31gjuNYl9Me+XLwf3SJLLD3PxM=",
+  "bob_opk_id": 42,
+  "bob_opk_private_hex": "2222222222222222222222222222222222222222222222222222222222222222",
+  "bob_opk_public_b64": "D6poTtKIZ7l/Smot7l34zpdOdrcBjj8iocTPJnhXDyA=",
+  "dh_outputs_hex": [
+   "56fbd51932d6e88d05ba265e56b0bf979892664498e3e983f43410320b57ed3a",
+   "5e08aa1e48c4afbcf1bc846b1c40fe7b74ced8ebadf8218fdb9ed39bb8a75b79",
+   "5bf22caf31c0316785b0b9bc60e56d48582ce59435ce5b3c028052be42631e0f",
+   "1fdc192faa0212a9aae7bb4f41b580227fd5ad3e5d777faae230dfe973f3e805"
+  ],
+  "shared_key_hex": "7fd61234bee5e2f21a283cf654cf9dc9512ae128fc887ff2bdb0b8ea9361fa42",
+  "shared_key_without_opk_hex": "1b7c2833c9c4a6d346bb2c44fea2775283244cd9977570b5260015f7b691fd2a",
+  "alice_device": "dev-alice-1",
+  "bob_device": "dev-bob-1",
+  "associated_data_hex": "4356328520f0098930a754748b7ddcb43ef75a0dbf3a0d26381af4eba4a98eaa9b4e6ade9edb7d7b7dc1b4d35b61c2ece435373f8343c85b78674dadfc7e146f882b4f000b6465762d616c6963652d3100096465762d626f622d31"
+ },
+ "ratchet": {
+  "alice_ratchet_privates_hex": [
+   "4141414141414141414141414141414141414141414141414141414141414141",
+   "4242424242424242424242424242424242424242424242424242424242424242",
+   "4343434343434343434343434343434343434343434343434343434343434343",
+   "4444444444444444444444444444444444444444444444444444444444444444"
+  ],
+  "bob_ratchet_privates_hex": [
+   "5151515151515151515151515151515151515151515151515151515151515151",
+   "5252525252525252525252525252525252525252525252525252525252525252",
+   "5353535353535353535353535353535353535353535353535353535353535353",
+   "5454545454545454545454545454545454545454545454545454545454545454"
+  ],
+  "note": "Ogni parte prende le sue chiavi del ratchet in ordine. Bob parte dalla sua prekey firmata. Ordine di consegna: a1,a2 a Bob; b1,b2 ad Alice; a3 a Bob; b4 POI b3 ad Alice; a4 a Bob.",
+  "delivery_order": [
+   "a1_primo_prekey",
+   "a2_ancora_prekey",
+   "b1_risposta",
+   "b2_con_media",
+   "a3_dopo_risposta_normale",
+   "b4_consegnato_prima",
+   "b3_consegnato_dopo",
+   "a4_vuoto"
+  ],
+  "messages": [
+   {
+    "name": "a1_primo_prekey",
+    "from": "dev-alice-1",
+    "to": "dev-bob-1",
+    "type": 1,
+    "plaintext_utf8": "{\"c\":\"Ciao Bob, sono arrivata 🏠\"}",
+    "header_hex": "7a1a4e709bf085ac494aba0469b9b1eda0ab1f78b16aabb79ffeda90623e85220000000000000000",
+    "message_key_hex": "ab0b9f29f1aeff8e459a554e7e704eb6ae46f48e56fe947834ab6be8b9e838a4",
+    "ciphertext_b64": "qmZVFWm6GZwVLt4ql5GR2Cb8nsAphZ5KvTyyy7bixe7k59QvdtPE/TmSBvLkofA3f2MZzg==",
+    "envelope": "CV2:eyJ2IjoyLCJzZCI6ImRldi1hbGljZS0xIiwiciI6W3siZCI6ImRldi1ib2ItMSIsInQiOjEsImgiOiJlaHBPY0p2d2hheEpTcm9FYWJteDdhQ3JIM2l4YXF1M24vN2FrR0kraFNJQUFBQUFBQUFBQUE9PSIsImMiOiJxbVpWRldtNkdad1ZMdDRxbDVHUjJDYjhuc0FwaFo1S3ZUeXl5N2JpeGU3azU5UXZkdFBFL1RtU0J2TGtvZkEzZjJNWnpnPT0iLCJ4Ijp7ImlrIjoiaFNEd0NZa3dwMVIwaTMzY3RENzNXZzIvT2cwbU9CcjA2NlNwanFxYlRtbz0iLCJlayI6ImV3MUgyVFFuK0RFUllIZ2NmSE0vMkorSWx3cnZTUTJLb080WnBNdUtHeFE9Iiwic3BrIjo3LCJvcGsiOjQyfX1dfQ=="
+   },
+   {
+    "name": "a2_ancora_prekey",
+    "from": "dev-alice-1",
+    "to": "dev-bob-1",
+    "type": 1,
+    "plaintext_utf8": "{\"c\":\"Ci vediamo alle 18:30 — ñ ß ü 中文\"}",
+    "header_hex": "7a1a4e709bf085ac494aba0469b9b1eda0ab1f78b16aabb79ffeda90623e85220000000000000001",
+    "message_key_hex": "770cbce038f2c5d2f2421f1fed9801de87e9f1562a302066fde851e130b30e07",
+    "ciphertext_b64": "Os/tm6/RKL8rmgWQSO95BznICJovcEeg8FK7nZoFkwqjol40LYb8xWlnU1EUL8FPehP37HA5mG2IviW3SkUsMhk=",
+    "envelope": "CV2:eyJ2IjoyLCJzZCI6ImRldi1hbGljZS0xIiwiciI6W3siZCI6ImRldi1ib2ItMSIsInQiOjEsImgiOiJlaHBPY0p2d2hheEpTcm9FYWJteDdhQ3JIM2l4YXF1M24vN2FrR0kraFNJQUFBQUFBQUFBQVE9PSIsImMiOiJPcy90bTYvUktMOHJtZ1dRU085NUJ6bklDSm92Y0VlZzhGSzduWm9Ga3dxam9sNDBMWWI4eFdsblUxRVVMOEZQZWhQMzdIQTVtRzJJdmlXM1NrVXNNaGs9IiwieCI6eyJpayI6ImhTRHdDWWt3cDFSMGkzM2N0RDczV2cyL09nMG1PQnIwNjZTcGpxcWJUbW89IiwiZWsiOiJldzFIMlRRbitERVJZSGdjZkhNLzJKK0lsd3J2U1EyS29PNFpwTXVLR3hRPSIsInNwayI6Nywib3BrIjo0Mn19XX0="
+   },
+   {
+    "name": "b1_risposta",
+    "from": "dev-bob-1",
+    "to": "dev-alice-1",
+    "type": 2,
+    "plaintext_utf8": "{\"c\":\"Perfetto!\"}",
+    "header_hex": "ad908a8a708aca07588cda7c4ed3e44d4966a80a9abb2f1e4bbac53c67414e340000000000000000",
+    "message_key_hex": "7f21c0970b28a93fba38e2801d255b90fb27492659c534052b6a7a09b9cc8e25",
+    "ciphertext_b64": "EwQdElJa+U4Q1lChjlrZJcxZwLqLjsNpETmNNzPO4NxI",
+    "envelope": "CV2:eyJ2IjoyLCJzZCI6ImRldi1ib2ItMSIsInIiOlt7ImQiOiJkZXYtYWxpY2UtMSIsInQiOjIsImgiOiJyWkNLaW5DS3lnZFlqTnA4VHRQa1RVbG1xQXFhdXk4ZVM3ckZQR2RCVGpRQUFBQUFBQUFBQUE9PSIsImMiOiJFd1FkRWxKYStVNFExbENoamxyWkpjeFp3THFManNOcEVUbU5OelBPNE54SSJ9XX0="
+   },
+   {
+    "name": "b2_con_media",
+    "from": "dev-bob-1",
+    "to": "dev-alice-1",
+    "type": 2,
+    "plaintext_utf8": "{\"c\":\"\",\"k\":\"d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3c=\"}",
+    "header_hex": "ad908a8a708aca07588cda7c4ed3e44d4966a80a9abb2f1e4bbac53c67414e340000000000000001",
+    "message_key_hex": "94fcb3b1adfbdc7bbfc94de749da8496dce1ccbf4750c5b2c811eecaa5bcdd60",
+    "ciphertext_b64": "CHbPzqAMGMFHJdOfOaVAPzjz4X7B8qOzwo+4FR7eVZ07UrM1zfmM4ABwRy2o5S733Ttzm6MqJNOkNT+1Vu+H57I5e/MQMGyWbF8r",
+    "envelope": "CV2:eyJ2IjoyLCJzZCI6ImRldi1ib2ItMSIsInIiOlt7ImQiOiJkZXYtYWxpY2UtMSIsInQiOjIsImgiOiJyWkNLaW5DS3lnZFlqTnA4VHRQa1RVbG1xQXFhdXk4ZVM3ckZQR2RCVGpRQUFBQUFBQUFBQVE9PSIsImMiOiJDSGJQenFBTUdNRkhKZE9mT2FWQVB6ano0WDdCOHFPendvKzRGUjdlVlowN1VyTTF6Zm1NNEFCd1J5Mm81UzczM1R0em02TXFKTk9rTlQrMVZ1K0g1N0k1ZS9NUU1HeVdiRjhyIn1dfQ=="
+   },
+   {
+    "name": "a3_dopo_risposta_normale",
+    "from": "dev-alice-1",
+    "to": "dev-bob-1",
+    "type": 2,
+    "plaintext_utf8": "{\"c\":\"Ok\"}",
+    "header_hex": "132c442be010fbd57e72603328aa76e71fccc1503aae219327d14d9c9993f4720000000200000000",
+    "message_key_hex": "ce44a9d32903d8f2cafaa9e4c751d9f1b13bd0ef4cae59b686ac3e692aea8374",
+    "ciphertext_b64": "74koIC8rOEHvhB4qJrSo7Naqx3+W36c8qDk=",
+    "envelope": "CV2:eyJ2IjoyLCJzZCI6ImRldi1hbGljZS0xIiwiciI6W3siZCI6ImRldi1ib2ItMSIsInQiOjIsImgiOiJFeXhFSytBUSs5VitjbUF6S0twMjV4L013VkE2cmlHVEo5Rk5uSm1UOUhJQUFBQUNBQUFBQUE9PSIsImMiOiI3NGtvSUM4ck9FSHZoQjRxSnJTbzdOYXF4MytXMzZjOHFEaz0ifV19"
+   },
+   {
+    "name": "b3_consegnato_dopo",
+    "from": "dev-bob-1",
+    "to": "dev-alice-1",
+    "type": 2,
+    "plaintext_utf8": "{\"c\":\"terzo\"}",
+    "header_hex": "f68b05ba03f7185e1ba88878682f8dd0b15158f6050889c9481d79c2d7d2fa070000000200000000",
+    "message_key_hex": "b307273c38f4ecbf789b8475ad65252afa28ddca4abf85c78a58e5682a96339b",
+    "ciphertext_b64": "4+Iqbs0GX4AcHEUKgrAKpTyhXE7Gz8fcxcrHfPM=",
+    "envelope": "CV2:eyJ2IjoyLCJzZCI6ImRldi1ib2ItMSIsInIiOlt7ImQiOiJkZXYtYWxpY2UtMSIsInQiOjIsImgiOiI5b3NGdWdQM0dGNGJxSWg0YUMrTjBMRlJXUFlGQ0luSlNCMTV3dGZTK2djQUFBQUNBQUFBQUE9PSIsImMiOiI0K0lxYnMwR1g0QWNIRVVLZ3JBS3BUeWhYRTdHejhmY3hjckhmUE09In1dfQ=="
+   },
+   {
+    "name": "b4_consegnato_prima",
+    "from": "dev-bob-1",
+    "to": "dev-alice-1",
+    "type": 2,
+    "plaintext_utf8": "{\"c\":\"quarto\"}",
+    "header_hex": "f68b05ba03f7185e1ba88878682f8dd0b15158f6050889c9481d79c2d7d2fa070000000200000001",
+    "message_key_hex": "d1e4acbeb2706dfe765b483dc31cdee9a3f77b957d883f042d5dc3e5d9ae665e",
+    "ciphertext_b64": "BNbbnp3dINxH6EA1cL9H2/goo99eNM6lucNpRoPq",
+    "envelope": "CV2:eyJ2IjoyLCJzZCI6ImRldi1ib2ItMSIsInIiOlt7ImQiOiJkZXYtYWxpY2UtMSIsInQiOjIsImgiOiI5b3NGdWdQM0dGNGJxSWg0YUMrTjBMRlJXUFlGQ0luSlNCMTV3dGZTK2djQUFBQUNBQUFBQVE9PSIsImMiOiJCTmJibnAzZElOeEg2RUExY0w5SDIvZ29vOTllTk02bHVjTnBSb1BxIn1dfQ=="
+   },
+   {
+    "name": "a4_vuoto",
+    "from": "dev-alice-1",
+    "to": "dev-bob-1",
+    "type": 2,
+    "plaintext_utf8": "{\"c\":\"\"}",
+    "header_hex": "cdefd8783a91b446640e2e1f95599db35e484a0071bd2182b3b60d0812c10c700000000100000000",
+    "message_key_hex": "ecd2d5068cc386506cc1e1bc6e41b9ec5e4f429774116f90e373e68f94f7c721",
+    "ciphertext_b64": "oSvlREOp0Om30k5UFm0Ry5n2uQq258LR",
+    "envelope": "CV2:eyJ2IjoyLCJzZCI6ImRldi1hbGljZS0xIiwiciI6W3siZCI6ImRldi1ib2ItMSIsInQiOjIsImgiOiJ6ZS9ZZURxUnRFWmtEaTRmbFZtZHMxNUlTZ0J4dlNHQ3M3WU5DQkxCREhBQUFBQUJBQUFBQUE9PSIsImMiOiJvU3ZsUkVPcDBPbTMwazVVRm0wUnk1bjJ1UXEyNThMUiJ9XX0="
+   }
+  ]
+ },
+ "tamper_must_fail": [
+  {
+   "name": "ciphertext_alterato",
+   "header_hex": "cdefd8783a91b446640e2e1f95599db35e484a0071bd2182b3b60d0812c10c700000000100000001",
+   "ciphertext_b64": "vAQFksq+UIj42GLYwCvdAfHsLAVJaiHPXLC/r2c=",
+   "receiver_device": "dev-bob-1"
+  },
+  {
+   "name": "contatore_alterato",
+   "header_hex": "cdefd8783a91b446640e2e1f95599db35e484a0071bd2182b3b60d0812c10c700000000100000000",
+   "ciphertext_b64": "vQQFksq+UIj42GLYwCvdAfHsLAVJaiHPXLC/r2c=",
+   "receiver_device": "dev-bob-1"
+  },
+  {
+   "name": "dispositivo_sbagliato",
+   "header_hex": "cdefd8783a91b446640e2e1f95599db35e484a0071bd2182b3b60d0812c10c700000000100000001",
+   "ciphertext_b64": "vQQFksq+UIj42GLYwCvdAfHsLAVJaiHPXLC/r2c=",
+   "receiver_device": "dev-bob-2"
+  }
+ ]
+}

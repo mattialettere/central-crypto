@@ -1,5 +1,9 @@
 # Central E2E protocol (version 1)
 
+> Version 2 adds forward secrecy and is used whenever every device involved
+> supports it: see [PROTOCOL-V2.md](PROTOCOL-V2.md). Version 1 below is the
+> fallback and stays readable forever.
+
 This describes what the code in this repository does. Byte-exact examples
 for every step are in `testvectors/e2e-vectors.json`.
 
@@ -107,7 +111,7 @@ shows a warning until the user verifies again.
 
 ## 8. Known weaknesses
 
-See [README.md](README.md#known-limitations): no forward secrecy, no
-associated data on messages, optional key verification, backup strength
+See [README.md](README.md#known-limitations): no forward secrecy in v1
+(v2 adds it), no associated data on v1 messages, optional key verification, backup strength
 depending on the passphrase, metadata and safe zones visible to the server,
 no reproducible builds.

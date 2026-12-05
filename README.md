@@ -26,7 +26,10 @@ a problem, please read [SECURITY.md](SECURITY.md).
 | `src/main/kotlin/.../security/JvmPrimitives.kt` | The primitives with `javax.crypto`, used to test the iPhone code on a JVM | tests |
 | `reference/ios/CentralCrypto.swift` | The primitives with CryptoKit and CommonCrypto | iPhone |
 | `reference/ios/KeychainStore.swift`, `reference/android/KeyManager.kt` | Where keys are stored on each platform (Keychain, EncryptedSharedPreferences) | iPhone, Android |
-| `testvectors/` | Shared test vectors and the independent Python generator | everywhere |
+| `src/main/kotlin/.../security/v2/` | **Protocol v2, forward secrecy**: X3DH, Double Ratchet, envelopes, groups, redelivery, history backup ([PROTOCOL-V2.md](PROTOCOL-V2.md)) | Android and iPhone |
+| `reference/android/TinkPrimitiveV2.kt`, `reference/ios/CentralEd25519.swift` | v2 primitives (Ed25519, HKDF) on each platform | Android, iPhone |
+| `reference/web/e2e-v2.js` | Protocol v2 in JavaScript, as run by the web dashboard, with its test | browser |
+| `testvectors/` | Shared test vectors (v1 and v2) and the independent Python generators | everywhere |
 
 `reference/` holds verbatim copies of platform code that can't be built
 outside the app (it needs the iOS SDK or the Android SDK). Their comments
@@ -37,9 +40,11 @@ are in Italian, as in the app.
 Requirements: JDK 17 or newer, Python 3.10+.
 
 ```sh
-./gradlew test                                  # 38 tests on the JVM
+./gradlew test                                     # 71 tests on the JVM (v1 and v2)
 pip install cryptography
-python3 testvectors/genera_vettori.py --check   # vectors recomputed independently
+python3 testvectors/genera_vettori.py --check      # v1 vectors recomputed independently
+python3 testvectors/genera_vettori_v2.py --check   # v2 vectors recomputed independently
+node reference/web/e2e-v2.test.mjs                 # the browser code on the same v2 vectors (Node 20+)
 ```
 
 The JVM tests cover the Android code (with Tink, as in the app) and the
@@ -59,7 +64,20 @@ passphrase) is rejected rather than decrypted.
 
 ## The protocol in short
 
-Full description: [PROTOCOL.md](PROTOCOL.md).
+Full description: [PROTOCOL.md](PROTOCOL.md) (v1) and
+[PROTOCOL-V2.md](PROTOCOL-V2.md) (v2, forward secrecy).
+
+**Version 2 (forward secrecy)**, used in one-to-one chats and groups when
+every device involved supports it (otherwise v1, below):
+
+- X3DH session setup with per-device signed and one-time prekeys, then a
+  Double Ratchet: every message has its own key, deleted after use.
+- Messages and media are bound to the session, the two devices and (in
+  groups) the chat id, through AES-GCM associated data.
+- A message that a device can't open is delivered again by the sender, in v2
+  or, as a last resort, in v1: messages are never lost.
+
+**Version 1**, still used as the fallback and always readable:
 
 - **Identity:** each user has one X25519 key pair per account, generated on
   the device. The private key never leaves the device in clear.
@@ -78,22 +96,32 @@ Full description: [PROTOCOL.md](PROTOCOL.md).
 
 ## Known limitations
 
-These are real and known. Some are planned for a protocol v2 (below).
+These are real and known.
 
-1. **No forward secrecy.** The one-to-one key is derived from long-term
-   X25519 keys and doesn't change. If a private key is ever stolen, past
-   messages encrypted to it can be read too. Signal and WhatsApp avoid this
-   with a ratchet.
+1. **Forward secrecy only for v2 messages, and with exceptions.** Messages
+   sent in v1 (before v2, to or from app versions without v2, or when the
+   server or a device falls back to v1) use a long-term key: if a private
+   key is stolen, they can be read. Inside v2, forward secrecy has these
+   gaps:
+   - a message delivered again in v1 (last-resort redelivery) has no
+     forward secrecy;
+   - the encrypted history backup (PROTOCOL-V2.md §9) is opened by the
+     identity key: whoever gets the identity key (or the passphrase backup
+     and the passphrase) *and* the server's data can read the v2 history
+     kept there;
+   - the server decides when v2 is used and could force v1; the user isn't
+     warned;
+   - polls, reactions, scheduled messages and boards still use v1.
 2. **Key verification is optional.** Safety numbers exist, but most people
    won't compare them. Until a contact is verified, someone who controls the
    server or steals a user's session could publish a different public key
    for that user. The app shows a "security keys updated" notice when a key
    changes, a verified contact whose key changes is flagged in the chat, and
    changing one's own key requires a recent login.
-3. **Messages aren't bound to their context.** Message encryption uses no
-   associated data, so a message isn't cryptographically tied to its chat,
-   sender or position. The server could replay or reorder ciphertexts it
-   already has. (Media files do authenticate their header.)
+3. **v1 messages aren't bound to their context.** v1 message encryption
+   uses no associated data, so a v1 message isn't cryptographically tied to
+   its chat, sender or position. v2 messages are (session, devices, chat id,
+   ratchet position).
 4. **The key backup is only as strong as the passphrase.** It is stored on
    the server; PBKDF2 slows down guessing but a weak passphrase can still be
    brute-forced offline by whoever holds the backup. New passphrases must be
@@ -108,28 +136,27 @@ These are real and known. Some are planned for a protocol v2 (below).
    reproducible builds yet, so nobody can prove the published app is built
    from exactly these files. We keep them in sync with the app on every
    change to the encryption.
-7. **Not included here:** the guardian web dashboard has its own browser
-   implementation (WebCrypto) of the same format, which is not in this
-   repository yet. Server code is not included; the server never receives
-   private keys or plaintext of end-to-end encrypted content.
+7. **Our own implementation.** v2 follows the public Signal specifications
+   but is written from scratch (libsignal's AGPL license doesn't fit a
+   proprietary app). Server code is not included; the server never receives
+   private keys or plaintext of end-to-end encrypted content. The web
+   dashboard's v2 code is in `reference/web`; its v1 code (WebCrypto) is not
+   here yet.
 8. **No independent audit yet.** This code hasn't been reviewed by a security
    firm. Publishing it is a first step; a professional audit is planned when
    the project can afford one.
 
-## Plan for protocol v2
+## Next steps
 
-Not scheduled yet; listed in order of expected value.
+Listed in order of expected value.
 
-- **Associated data on messages:** bind each ciphertext to chat id, sender id
-  and message id.
-- **HKDF instead of a bare SHA-256** to derive the one-to-one key, with
-  context labels.
-- **Forward secrecy:** move one-to-one chats to a double ratchet (most likely
-  by adopting an existing, audited library rather than writing our own).
+- **HKDF instead of a bare SHA-256** to derive the v1 one-to-one key, with
+  context labels (v1 is now only the fallback).
+- **v2 for polls, reactions, scheduled messages and boards.**
 - **Stronger backup KDF:** Argon2id with memory hardness, with a migration
   path for existing backups.
 - **Reproducible builds** of the Android app.
-- Publish the web dashboard implementation here as well.
+- Publish the web dashboard's v1 implementation here as well.
 
 ## What was changed from the app
 
@@ -140,7 +167,10 @@ The app keeps these files under the same package names
 - translated UI strings (`tr(...)`) replaced by English constants, and log
   calls removed, so the code builds without the app;
 - `KeyValueStore` / `MemoryKeyValueStore` extracted from a larger file;
-- `JvmPrimitives` moved from the app's tests into `src/main`;
+- `JvmPrimitives` and `JvmEd25519` moved from the app's tests into `src/main`;
+- the v2 code (`security/v2`, `data/model/E2eV2.kt`) is copied as it is in the
+  app, Italian comments included; [PROTOCOL-V2.md](PROTOCOL-V2.md) describes it
+  in English;
 - the plain-JVM `tink` artifact instead of `tink-android` (same API);
 - tests: copied as they are in the app (test names are in Italian), minus one
   test of an Android-only wrapper (`CryptoManager`, see `reference/android`).
